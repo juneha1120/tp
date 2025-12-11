@@ -19,7 +19,7 @@ title: Developer Guide
   - The **[JUnit 5 (JUnit Jupiter)](https://junit.org/junit5/)** testing framework was reused for unit and integration tests.
   - The **[Mockito](https://site.mockito.org/)** testing library was reused for writing mock-based unit tests, particularly for logic and command tests.
   - The **[Jackson](https://github.com/FasterXML/jackson)** library was reused for JSON (de)serialisation of events, contacts, and application data.
-  - The [OpenJFX (JavaFX)](https://openjfx.io/) library was reused for building the GUI. Components like ListView, VBox, and FXML were adapted with custom designs.
+  - The **[OpenJFX (JavaFX)](https://openjfx.io/)** library was reused for building the GUI. Components like ListView, VBox, and FXML were adapted with custom designs.
 
 ---
 
@@ -35,18 +35,6 @@ Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
 :bulb: **Tip:** The `.puml` files used to create diagrams in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
 </div>
-
-### AddCommand Sequence Diagram
-
-The following sequence diagram illustrates the process of adding a contact and how duplicate checking is performed:
-
-![AddCommand Sequence Diagram](images/AddCommandSequenceDiagram.png)
-
-### DeleteByCommand Sequence Diagram
-
-The following diagram illustrates how the `deleteby` command is parsed and executed.
-
-![DeleteByCommand Sequence Diagram](images/DeleteByCommandSequenceDiagram.png)
 
 ### Architecture
 
@@ -65,7 +53,8 @@ Given below is a quick overview of main components and how they interact.
     - [**`Storage`**](#storage-component): Reads and writes data to disk.
 - [**`Commons`**](#common-classes) contains utility classes shared across components.
 
-## **How Components Interact**
+**How Components Interact**  
+
 Below is a *Sequence Diagram* showing how TrackUp processes the command `delete 1`:
 
 <img src="images/ArchitectureSequenceDiagram.png" width="700" />
@@ -78,9 +67,7 @@ For example, `Logic` defines its API in `Logic.java` and implements it in `Logic
 
 <img src="images/ComponentManagers.png" width="500" />
 
----
-
-## **Component Breakdown**
+The sections below give more details of each component.
 
 ### UI component
 
@@ -129,12 +116,12 @@ How the parsing works:
 * When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
 * All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
-### `AddCommandParser` Logic Enhancement
+#### `AddCommandParser` Logic Enhancement
 - The `AddCommandParser` validates required fields (name, phone, email, address) individually
   and throws descriptive error messages for each missing attribute.
 - This improves user feedback and avoids a generic format error.
 
-### DeleteByCommand Logic
+#### DeleteByCommand Logic
 - The `DeleteByCommand` performs exact matching across multiple attributes.
 - If no attributes are provided, an error is thrown.
 - If multiple contacts match the criteria, a warning message is shown.
@@ -162,7 +149,7 @@ The `Model` component,
 
 </div>
 
-### Class Diagram of DeleteByCommand and Related Model Interactions
+#### Class Diagram of DeleteByCommand and Related Model Interactions
 
 The following diagram shows the relationship between `DeleteByCommand` and core model classes.
 
@@ -183,15 +170,25 @@ The `Storage` component,
 
 Classes used by multiple components are in the `trackup.commons` package.
 
+### AddCommand Sequence Diagram
+
+The following sequence diagram illustrates the process of adding a contact and how duplicate checking is performed:
+
+![AddCommand Sequence Diagram](images/AddCommandSequenceDiagram.png)
+
+### DeleteByCommand Sequence Diagram
+
+The following diagram illustrates how the `deleteby` command is parsed and executed.
+
+![DeleteByCommand Sequence Diagram](images/DeleteByCommandSequenceDiagram.png)
+
 ---
 
 ## **Implementation**
 
 This section describes some noteworthy details on how certain features are implemented.
 
-## **Implementation Details**
-
-### **Undo/Redo Feature (Proposed)**
+### \[Proposed\] Undo/redo feature
 
 - Implemented in `VersionedTrackUp`, extending `TrackUp`.
 - Stores history as an `addressBookStateList` with a `currentStatePointer`.
@@ -560,16 +557,13 @@ Team size: 4
 | * *      | 100th time user     | export my contacts, events, and interaction history        | share or back up important data                                   |
 | * *      | 100th time user     | receive reminders for important client anniversaries       | strengthen client relationships with personalized attention       |
 
-
-## **Use Cases**
+### Use Cases
 
 *(For all use cases below, the **System** is `TrackUp`, and the **Actor** is the `User`, unless specified otherwise.)*
 
----
+#### **Use Case: Add a Tag to a Contact**
 
-### Use Case: Add a Tag to a Contact
-
-#### Main Success Scenario (MSS)
+**Main Success Scenario (MSS)**
 1. User requests to list contacts.
 2. TrackUp displays a list of contacts.
 3. User requests to add a tag to a specific contact in the list.
@@ -577,111 +571,85 @@ Team size: 4
 
    Use case ends.
 
-#### Extensions
+**Extensions**
 - 2a. The contact list is empty.
-    - 2a1. TrackUp shows: `"No contacts found."`
     - Use case ends.
 
 - 3a. The specified contact index is invalid.
-    - 3a1. TrackUp shows an error message: `"Invalid contact index. Please enter a valid number."`
+    - 3a1. TrackUp shows an error message: `"The person index provided is invalid"`
     - Use case resumes at step 2.
 
-- 3b. The tag already exists.
-    - 3b1. TrackUp shows a message: `"This tag is already assigned to the contact."`
-    - Use case resumes at step 2.
+#### **Use Case: View All Contacts**
 
----
-
-### Use Case: View All Contacts
-
-#### Main Success Scenario (MSS)
+**Main Success Scenario (MSS)**
 1. User requests to view all contacts.
 2. TrackUp displays all contacts.
    Use case ends.
 
-#### Extensions
+**Extensions**
 - 2a. The contact list is empty.
     - Use case ends.
 
----
+#### **Use Case: View Contacts with Client Category**
 
-### Use Case: View Contacts with Client Category
-
-#### Main Success Scenario (MSS)
+**Main Success Scenario (MSS)**
 1. User requests to view contacts with the category `Client`.
 2. TrackUp displays only the contacts categorised as `Client`.
    Use case ends.
 
-#### Extensions
+**Extensions**
 - 2a. The contact list under the `Client` category is empty.
     - Use case ends.
 
----
+#### **Use Case: Edit a Contact**
 
-### Use Case: Edit a Contact
-
-#### Main Success Scenario (MSS)
-1. User requests to list all contacts.
-2. TrackUp displays the list of contacts.
+**Main Success Scenario (MSS)**
+1. User requests to list contacts.
+2. TrackUp displays a list of contacts.
 3. User requests to edit a specific contact in the list, specifying the new details.
 4. TrackUp updates the contact's details.
 5. TrackUp displays a confirmation message.
    Use case ends.
 
-#### Extensions
+**Extensions**
 - 2a. The contact list is empty.
-    - 2a1. TrackUp shows a message: `"No contacts found."`
     - Use case ends.
 
 - 3a. The specified contact index is invalid.
-    - 3a1. TrackUp shows an error message: `"Invalid contact index. Please enter a valid number."`
+    - 3a1. TrackUp shows an error message: `"The person index provided is invalid"`
     - Use case resumes at step 2.
 
-- 3b. The new details are the same as the existing details.
-    - 3b1. TrackUp shows a message: `"No changes detected. Contact remains unchanged."`
-    - Use case ends.
-
-- 3c. The new details contain invalid inputs (e.g., incorrect phone format, missing required fields).
+- 3b. The new details contain invalid inputs (e.g., incorrect phone format, missing required fields).
     - 3c1. TrackUp shows an error message specifying the issue.
     - Use case resumes at step 2.
 
----
+#### **Use Case: Delete a Contact**
 
-### Use Case: Delete a Contact
-
-#### Main Success Scenario (MSS)
+**Main Success Scenario (MSS)**
 1. User requests to list contacts.
 2. TrackUp displays a list of contacts.
 3. User requests to delete a specific contact in the list.
 4. TrackUp deletes the contact and displays a confirmation message.
    Use case ends.
 
-#### Extensions
+**Extensions**
 - 2a. The contact list is empty.
-    - 2a1. TrackUp shows: `"No contacts found."`
     - Use case ends.
 
 - 3a. The given index is invalid.
-    - 3a1. TrackUp shows an error message: `"Invalid contact index. Please enter a valid number."`
+    - 3a1. TrackUp shows an error message: `"The person index provided is invalid"`
     - Use case resumes at step 2.
 
-- 3c. The contact is referenced by an event or another entity.
-    - 3c1. TrackUp shows: `"The contact Amy Lee could not be deleted as it is referenced by event: Pitch Call."`
-    - Use case ends.
+#### **Use Case: Add an Event**
 
-
----
-
-### Use Case: Add an Event
-
-#### Main Success Scenario (MSS)
+**Main Success Scenario (MSS)**
 1. User requests to add an event.
 2. TrackUp creates the event and links the specified contacts.
-3. TrackUp updates the weekly calendar view to display the new event.
+3. TrackUp updates the weekly calendar view and events list to display the new event.
 4. TrackUp displays a confirmation message.
 Use case ends.
 
-#### Extensions
+**Extensions**
 - 1a. The start datetime is after the end datetime.
   - 1a1. TrackUp shows an error message: `"End datetime provided is before start datetime"`
   - Use case resumes at step 1.
@@ -690,76 +658,70 @@ Use case ends.
   - 1b1. TrackUp shows an error message: `"The person index provided is invalid"`
   - Use case resumes at step 1.
 
----
+#### **Use Case: Delete an Event**
 
-### Use Case: Delete an Event
-
-#### Main Success Scenario (MSS)
+**Main Success Scenario (MSS)**
 1. User requests to delete an event.
 2. TrackUp finds all matching events.
 3. TrackUp deletes all occurrences of the matching events.
-4. TrackUp updates the weekly calendar view to remove the deleted events.
+4. TrackUp updates the weekly calendar view and events list to remove the deleted events.
 5. TrackUp displays a confirmation message.
 Use case ends.
 
-#### Extensions
+**Extensions**
 - 2a. No matching events are found.
-  - 2a1. TrackUp shows a message: `"No matching events found."`
+  - 2a1. TrackUp shows a message: `"No matching events found"`
   - Use case ends.
 
 ### Non-Functional Requirements
 
-**Data Requirements**
+#### **Data Requirements**
 1. Persistency: All user data, including contacts, events, and notes, must be stored locally in a human-editable text file.
 2. Data Size: The application should efficiently handle up to 10,000 contacts and 50,000 event entries without noticeable performance degradation.
 3. Data Volatility: Changes to data should be saved immediately upon execution of commands to prevent data loss.
 
-**Environment Requirements**
+#### **Environment Requirements**
 1. Platform Independence: The application should run on Windows, macOS, and Linux without requiring platform-specific modifications.
 2. Java Compatibility: The application must be compatible with Java 17 and should not require any additional dependencies beyond those included in the JAR package.
 3. Portability: The application should function without an installation process and be packaged as a single executable JAR file.
 4. Resolution Compatibility: The GUI (if present) should work seamlessly at 1920x1080 and 125% scaling and remain usable at 1280x720 and 150% scaling.
 
-**Accessibility & Usability**
+#### **Accessibility & Usability**
 1. Typing-Optimised: The application must prioritise CLI-based input to cater to users who type fast, allowing all actions to be performed through text commands.
 2. Minimal GUI Elements: If a GUI is implemented, it should primarily provide visual feedback rather than serve as the primary input method.
 3. Learnability: The application should provide a quick-start tutorial that allows new users to become proficient within 10 minutes.
 
-**Performance Requirements**
+#### **Performance Requirements**
 1. Response Time: Commands should execute within 500ms under normal operation (10,000 contacts, 50,000 event entries).
 2. Memory Usage: The application should not exceed 200MB of RAM usage during peak operations.
 3. Startup Time: The application should launch and be ready for use within 2 seconds on a modern system (Intel i5 8th Gen, 8GB RAM, SSD).
 
-**Security & Privacy**
+#### **Security & Privacy**
 1. Data Confidentiality: User data must remain local and should not be transmitted over the internet.
 2. No External Storage: The application should not rely on remote servers for storage or functionality.
 3. User Control: Users should have complete control over their data, with the ability to edit, back up, and delete it manually.
 
-**Maintainability & Extensibility**
+#### **Maintainability & Extensibility**
 1. Modular Codebase: The system should follow Object-Oriented Programming principles to facilitate maintainability.
 2. Incremental Development: Features should be added in small, working increments to ensure continuous functionality.
 3. Extensibility: New features should be implementable without breaking existing functionality, following Open/Closed Principle (OCP).
 
-**Reliability & Fault Tolerance**
+#### **Reliability & Fault Tolerance**
 1. Error Handling: The application should provide meaningful error messages for invalid user input.
 2. Fault Recovery: The application should automatically recover from crashes by restoring the last saved state.
 3. Data Integrity: Data should not be corrupted even in the event of an unexpected shutdown.
 4. Informative Deletion Errors: When deletion fails due to dependencies (e.g., linked events), the app should indicate which contact or event is causing the block.
 
-**Testability**
+#### **Testability**
 1. Automated Testing: The application should support unit and integration testing to ensure correctness.
 2. Manual Testing Feasibility: The application should be testable by peer testers without requiring complex setups.
 3. Regression Prevention: Existing functionalities should remain functional after new feature additions.
 
-**Scalability & Stability**
+#### **Scalability & Stability**
 1. Scalability: The application should handle an increasing number of contacts and events without performance degradation.
 2. Stability: The application should function without crashes or major bugs under normal operating conditions.
 
-*{More to be added}*
-
 ### Glossary
-
-**Glossary**
 
 * **Command** A textual input used to execute a specific function within the application.
 * **Mainstream OS** Operating systems commonly used, such as Windows, Linux, Unix, and macOS.
